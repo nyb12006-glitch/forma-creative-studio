@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FORMA — Creative Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script type="importmap">
+    {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+  </script>
+
+  <style>
+    :root {
+      --bg:         #080808;
+      --bg-2:       #0d0d0d;
+      --surface:    #111111;
+      --surface-2:  #181818;
+      --border:     rgba(255,255,255,0.07);
+      --text:       #f0f0f0;
+      --muted:      rgba(240,240,240,0.45);
+      --subtle:     rgba(240,240,240,0.22);
+      --accent-a:   #7B2FBE;
+      --accent-b:   #0A84FF;
+      --grad:       linear-gradient(135deg, #7B2FBE, #0A84FF);
+      --font:       'Space Grotesk', sans-serif;
+
+      --fs-xs:   clamp(.72rem,  1.6vw,  .82rem);
+      --fs-sm:   clamp(.88rem,  2vw,    .98rem);
+      --fs-base: clamp(1rem,    2.2vw,  1.1rem);
+      --fs-md:   clamp(1.15rem, 2.6vw,  1.3rem);
+      --fs-lg:   clamp(1.4rem,  3.2vw,  1.7rem);
+      --fs-xl:   clamp(1.9rem,  4.5vw,  2.6rem);
+      --fs-2xl:  clamp(2.6rem,  6vw,    4.2rem);
+      --fs-3xl:  clamp(3.2rem,  8.5vw,  6.5rem);
+
+      --r-sm: 6px;
+      --r-md: 12px;
+      --r-lg: 20px;
+      --r-pill: 999px;
+      --ease: cubic-bezier(.25,.46,.45,.94);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      html { scroll-behavior: auto; }
+      .fade-up { opacity: 1 !important; transform: none !important; }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.6rem clamp(1.5rem, 5vw, 5rem);
+      transition: padding .35s var(--ease), background .35s var(--ease), border-color .35s var(--ease);
+      border-bottom: 1px solid transparent;
+    }
+
+    nav.scrolled {
+      background: rgba(8,8,8,.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-color: var(--border);
+      padding-block: 1rem;
+    }
+
+    .nav-logo {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      letter-spacing: -.03em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo em {
+      font-style: normal;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.8rem;
+      list-style: none;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      letter-spacing: .02em;
+      transition: color .25s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--grad) !important;
+      color: #fff !important;
+      padding: .55rem 1.4rem;
+      border-radius: var(--r-pill);
+      font-weight: 600 !important;
+      letter-spacing: 0 !important;
+      transition: opacity .25s, transform .25s !important;
+    }
+    .nav-cta:hover { opacity: .82; transform: translateY(-1px); }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+      z-index: 200;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      transition: transform .3s var(--ease), opacity .3s;
+      transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    @media (max-width: 720px) {
+      .hamburger { display: flex; }
+      .nav-links {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-end: -100%;
+        width: min(300px, 78vw);
+        background: #111;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2.2rem;
+        border-left: 1px solid var(--border);
+        transition: inset-inline-end .4s var(--ease);
+      }
+      .nav-links.open { inset-inline-end: 0; }
+      .nav-links a { font-size: var(--fs-lg); }
+    }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #three-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding-inline: clamp(1.5rem, 5vw, 4rem);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.6rem;
+    }
+
+    .hero-title {
+      font-size: var(--fs-3xl);
+      font-weight: 700;
+      letter-spacing: -.05em;
+      line-height: .93;
+      margin-bottom: 1.6rem;
+    }
+    .hero-title .grad {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: var(--fs-md);
+      color: var(--muted);
+      max-width: 500px;
+      margin-inline: auto;
+      margin-bottom: 2.8rem;
+      line-height: 1.65;
+      font-weight: 400;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      pointer-events: all;
+    }
+
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      padding: .9rem 2.1rem;
+      border-radius: var(--r-pill);
+      font-family: var(--font);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: opacity .25s, transform .25s var(--ease);
+    }
+    .btn-primary:hover { opacity: .82; transform: translateY(-2px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: .9rem 2.1rem;
+      border-radius: var(--r-pill);
+      font-family: var(--font);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color .25s, background .25s, transform .25s var(--ease);
+    }
+    .btn-ghost:hover {
+      border-color: rgba(255,255,255,.28);
+      background: rgba(255,255,255,.05);
+      transform: translateY(-2px);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .5rem;
+      color: var(--subtle);
+      font-size: var(--fs-xs);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: 42px;
+      background: linear-gradient(to bottom, var(--accent-a), transparent);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: .25; }
+      50%       { opacity: .9; }
+    }
+
+    /* ── SHARED SECTION ── */
+    section {
+      padding-block: clamp(5rem, 10vw, 9rem);
+      padding-inline: clamp(1.5rem, 6vw, 6rem);
+    }
+
+    .label {
+      display: block;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--accent-a);
+      margin-bottom: .9rem;
+    }
+
+    .heading {
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+      letter-spacing: -.04em;
+      line-height: 1.08;
+      margin-bottom: 1.1rem;
+    }
+
+    .body-text {
+      font-size: var(--fs-base);
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 540px;
+    }
+
+    /* ── SERVICES ── */
+    #servicios { background: var(--bg-2); }
+
+    .services-head { margin-bottom: clamp(3rem, 6vw, 5rem); }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 1.25rem;
+    }
+
+    .svc-card {
+      background: rgba(255,255,255,.025);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 2.4rem 2rem;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background .3s, border-color .3s, transform .3s var(--ease);
+    }
+    .svc-card::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      height: 1px;
+      background: var(--grad);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .svc-card:hover {
+      background: rgba(255,255,255,.048);
+      border-color: rgba(123,47,190,.3);
+      transform: translateY(-4px);
+    }
+    .svc-card:hover::after { opacity: 1; }
+
+    .svc-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--r-md);
+      background: rgba(123,47,190,.14);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      margin-bottom: 1.4rem;
+    }
+    .svc-name {
+      font-size: var(--fs-md);
+      font-weight: 600;
+      letter-spacing: -.02em;
+      margin-bottom: .65rem;
+    }
+    .svc-desc {
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── PROJECTS ── */
+    #proyectos { background: var(--bg); }
+
+    .projects-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: clamp(3rem, 6vw, 5rem);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 1.25rem;
+    }
+
+    .proj-card {
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: transform .3s var(--ease), border-color .3s;
+      cursor: pointer;
+    }
+    .proj-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(123,47,190,.35);
+    }
+
+    .proj-thumb {
+      aspect-ratio: 16/10;
+      position: relative;
+      overflow: hidden;
+    }
+    .proj-thumb-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .t1 { background: radial-gradient(ellipse at 60% 40%, #2d1260 0%, #0e0720 55%, #080808 100%); }
+    .t2 { background: radial-gradient(ellipse at 40% 60%, #0a2d5c 0%, #06111f 55%, #080808 100%); }
+    .t3 { background: radial-gradient(ellipse at 50% 50%, #1a0d3d 0%, #0a0717 55%, #080808 100%); }
+
+    .proj-orb {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.09);
+      display: grid;
+      place-items: center;
+    }
+    .proj-orb::before {
+      content: '';
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--grad);
+      opacity: .55;
+      filter: blur(4px);
+    }
+
+    .proj-info { padding: 1.7rem; }
+    .proj-tag {
+      display: block;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent-a);
+      margin-bottom: .5rem;
+    }
+    .proj-name {
+      font-size: var(--fs-lg);
+      font-weight: 600;
+      letter-spacing: -.025em;
+      margin-bottom: .55rem;
+    }
+    .proj-desc {
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ── ABOUT ── */
+    #nosotros { background: var(--surface); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(3rem, 7vw, 8rem);
+      align-items: center;
+    }
+    @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; } }
+
+    .about-copy p {
+      font-size: var(--fs-base);
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 1.4rem;
+    }
+    .about-copy p:last-child { margin-bottom: 0; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.2rem;
+    }
+    .stat {
+      border-left: 2px solid var(--accent-a);
+      padding-left: 1.4rem;
+    }
+    .stat-n {
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+      letter-spacing: -.05em;
+      line-height: 1;
+      margin-bottom: .3rem;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-l {
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ── CONTACT ── */
+    #contacto { background: var(--bg); }
+
+    .contact-wrap {
+      max-width: 720px;
+      margin-inline: auto;
+      text-align: center;
+    }
+    .contact-wrap .heading { margin-bottom: .75rem; }
+    .contact-wrap .body-text { margin-inline: auto; margin-bottom: 3rem; }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      text-align: left;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+    .field label {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: .85rem 1rem;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: var(--fs-sm);
+      outline: none;
+      width: 100%;
+      transition: border-color .25s, background .25s;
+    }
+    .field input::placeholder,
+    .field textarea::placeholder { color: var(--subtle); }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent-a);
+      background: rgba(123,47,190,.07);
+    }
+    .field select option { background: #111; }
+    .field textarea { resize: vertical; min-height: 130px; }
+
+    .form-foot { text-align: center; margin-top: .5rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding-block: clamp(2.5rem, 5vw, 4rem);
+      padding-inline: clamp(1.5rem, 6vw, 6rem);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .footer-logo {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+    .footer-logo em {
+      font-style: normal;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: var(--fs-sm);
+      transition: color .25s;
+    }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy {
+      color: var(--subtle);
+      font-size: var(--fs-xs);
+    }
+
+    /* ── FADE UP ANIMATION ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .7s var(--ease), transform .7s var(--ease);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">FORMA <em>·</em></a>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#proyectos">Proyectos</a></li>
+      <li><a href="#nosotros">Nosotros</a></li>
+      <li><a href="#contacto" class="nav-cta">Hablemos</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" aria-label="Portada">
+    <canvas id="three-canvas" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <span class="eyebrow">Creative Studio &nbsp;·&nbsp; Madrid</span>
+      <h1 class="hero-title">
+        Ideas que<br><span class="grad">toman forma</span>
+      </h1>
+      <p class="hero-sub">
+        Diseñamos experiencias digitales que conectan marcas con personas a través de la belleza y la estrategia.
+      </p>
+      <div class="hero-btns">
+        <a href="#proyectos" class="btn-primary">Ver proyectos</a>
+        <a href="#contacto" class="btn-ghost">Contactar</a>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">Scroll</div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section id="servicios">
+    <div class="services-head fade-up">
+      <span class="label">Lo que hacemos</span>
+      <h2 class="heading">Servicios</h2>
+      <p class="body-text">Combinamos diseño, tecnología y estrategia para crear productos digitales que perduran y convierten.</p>
+    </div>
+    <div class="services-grid">
+      <div class="svc-card fade-up">
+        <div class="svc-icon">◈</div>
+        <h3 class="svc-name">Identidad de Marca</h3>
+        <p class="svc-desc">Construimos la voz y la imagen visual de tu marca desde cero. Logotipo, sistema de diseño y guía de estilo completa.</p>
+      </div>
+      <div class="svc-card fade-up">
+        <div class="svc-icon">⬡</div>
+        <h3 class="svc-name">Diseño Web</h3>
+        <p class="svc-desc">Webs con criterio. UX/UI pensado para convertir, con animaciones y microinteracciones que marcan la diferencia.</p>
+      </div>
+      <div class="svc-card fade-up">
+        <div class="svc-icon">◎</div>
+        <h3 class="svc-name">Motion &amp; 3D</h3>
+        <p class="svc-desc">Desde intros de marca hasta experiencias WebGL inmersivas. Damos movimiento a lo que antes era estático.</p>
+      </div>
+      <div class="svc-card fade-up">
+        <div class="svc-icon">◇</div>
+        <h3 class="svc-name">Estrategia Digital</h3>
+        <p class="svc-desc">Auditorías, posicionamiento, funnels y contenido alineado con tus objetivos de negocio. Diseño que funciona.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROYECTOS -->
+  <section id="proyectos">
+    <div class="projects-head">
+      <div class="fade-up">
+        <span class="label">Trabajo selecto</span>
+        <h2 class="heading">Proyectos</h2>
+      </div>
+      <a href="#" class="btn-ghost fade-up" style="white-space:nowrap">Ver todos →</a>
+    </div>
+    <div class="projects-grid">
+      <article class="proj-card fade-up">
+        <div class="proj-thumb">
+          <div class="proj-thumb-bg t1"><div class="proj-orb"></div></div>
+        </div>
+        <div class="proj-info">
+          <span class="proj-tag">Branding · Web</span>
+          <h3 class="proj-name">Aura Biotech</h3>
+          <p class="proj-desc">Identidad visual completa y web para startup de biotecnología. Sistema de diseño escalable construido desde los fundamentos.</p>
+        </div>
+      </article>
+      <article class="proj-card fade-up">
+        <div class="proj-thumb">
+          <div class="proj-thumb-bg t2"><div class="proj-orb"></div></div>
+        </div>
+        <div class="proj-info">
+          <span class="proj-tag">Motion · App</span>
+          <h3 class="proj-name">Nexus Finance</h3>
+          <p class="proj-desc">Dashboard financiero con visualización de datos en tiempo real. UX pensado para traders profesionales bajo presión.</p>
+        </div>
+      </article>
+      <article class="proj-card fade-up">
+        <div class="proj-thumb">
+          <div class="proj-thumb-bg t3"><div class="proj-orb"></div></div>
+        </div>
+        <div class="proj-info">
+          <span class="proj-tag">WebGL · Experiencia</span>
+          <h3 class="proj-name">Volta Music</h3>
+          <p class="proj-desc">Experiencia interactiva 3D para plataforma de música independiente. Lanzamiento con 40 000 sesiones en las primeras 48 horas.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- NOSOTROS -->
+  <section id="nosotros">
+    <div class="about-grid">
+      <div class="about-copy fade-up">
+        <span class="label">Sobre nosotros</span>
+        <h2 class="heading">Diseño con propósito,<br>código con alma</h2>
+        <p>Somos un estudio independiente fundado en Madrid en 2018. Creemos que el mejor diseño no se ve: se siente. Trabajamos en equipos pequeños y comprometidos para asegurar que cada decisión tiene intención.</p>
+        <p>Nuestra mezcla de diseñadores de producto, ingenieros creativos y estrategas no es un accidente. Es lo que hace que nuestros proyectos funcionen tanto en Behance como en Google Analytics.</p>
+      </div>
+      <div class="stats-grid fade-up">
+        <div class="stat">
+          <div class="stat-n">7+</div>
+          <div class="stat-l">Años de experiencia</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n">140</div>
+          <div class="stat-l">Proyectos entregados</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n">62</div>
+          <div class="stat-l">Clientes activos</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n">12</div>
+          <div class="stat-l">Premios internacionales</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <div class="contact-wrap">
+      <div class="fade-up">
+        <span class="label">¿Tienes un proyecto?</span>
+        <h2 class="heading">Hablemos</h2>
+        <p class="body-text">Cuéntanos qué tienes en mente. Respondemos en menos de 24 horas con ideas, no con presupuestos genéricos.</p>
+      </div>
+      <form class="form fade-up" id="contactForm" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="fname">Nombre</label>
+            <input type="text" id="fname" placeholder="Laura Martínez" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="femail">Email</label>
+            <input type="email" id="femail" placeholder="laura@empresa.com" autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fservice">Servicio</label>
+          <select id="fservice">
+            <option value="">¿Qué necesitas?</option>
+            <option>Identidad de Marca</option>
+            <option>Diseño Web</option>
+            <option>Motion &amp; 3D</option>
+            <option>Estrategia Digital</option>
+            <option>Proyecto completo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fmsg">Cuéntanos</label>
+          <textarea id="fmsg" placeholder="Tengo una startup y necesito una identidad visual sólida y una web que esté a la altura del producto..."></textarea>
+        </div>
+        <div class="form-foot">
+          <button type="submit" class="btn-primary">Enviar mensaje →</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">FORMA <em>·</em></div>
+      <ul class="footer-links">
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#proyectos">Proyectos</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="mailto:hola@forma.studio">hola@forma.studio</a></li>
+      </ul>
+      <p class="footer-copy">© 2025 FORMA Creative Studio</p>
+    </div>
+  </footer>
+
+  <!-- THREE.JS -->
+  <script type="module">
+    import * as THREE from 'three';
+
+    const canvas  = document.getElementById('three-canvas');
+    const W = () => window.innerWidth;
+    const H = () => window.innerHeight;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(W(), H());
+    renderer.setClearColor(0x000000, 0);
+
+    const scene  = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, W() / H(), 0.1, 100);
+    camera.position.z = 5;
+
+    // ─ Main icosahedron ─
+    const geoIco = new THREE.IcosahedronGeometry(1.7, 1);
+
+    const matSolid = new THREE.MeshPhongMaterial({
+      color:       new THREE.Color(0x060610),
+      specular:    new THREE.Color(0x7B2FBE),
+      shininess:   70,
+      transparent: true,
+      opacity:     0.75,
+    });
+    const meshSolid = new THREE.Mesh(geoIco, matSolid);
+    scene.add(meshSolid);
+
+    const matWire = new THREE.LineBasicMaterial({
+      color:       0x8B3FCC,
+      transparent: true,
+      opacity:     0.4,
+    });
+    const meshWire = new THREE.LineSegments(new THREE.WireframeGeometry(geoIco), matWire);
+    scene.add(meshWire);
+
+    // ─ Outer halo ─
+    const geoHalo = new THREE.IcosahedronGeometry(2.55, 1);
+    const matHalo = new THREE.LineBasicMaterial({
+      color:       0x0A84FF,
+      transparent: true,
+      opacity:     0.07,
+    });
+    const meshHalo = new THREE.LineSegments(new THREE.WireframeGeometry(geoHalo), matHalo);
+    scene.add(meshHalo);
+
+    // ─ Lights ─
+    scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+
+    const lA = new THREE.PointLight(0x7B2FBE, 4, 12);
+    lA.position.set(3, 3, 3);
+    scene.add(lA);
+
+    const lB = new THREE.PointLight(0x0A84FF, 2.5, 12);
+    lB.position.set(-3, -2, 2);
+    scene.add(lB);
+
+    const lC = new THREE.PointLight(0xffffff, 0.6, 9);
+    lC.position.set(0, 0, 4.5);
+    scene.add(lC);
+
+    // ─ Mouse ─
+    const mouse   = { x: 0, y: 0 };
+    const smooth  = { x: 0, y: 0 };
+    const isMobile = () => window.innerWidth <= 768;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    window.addEventListener('mousemove', ({ clientX, clientY }) => {
+      if (isMobile()) return;
+      mouse.x = (clientX / W() - 0.5) * 2;
+      mouse.y = -(clientY / H() - 0.5) * 2;
+    });
+
+    // ─ Resize ─
+    window.addEventListener('resize', () => {
+      camera.aspect = W() / H();
+      camera.updateProjectionMatrix();
+      renderer.setSize(W(), H());
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    // ─ Loop ─
+    let t = 0;
+    const tick = () => {
+      requestAnimationFrame(tick);
+
+      if (!prefersReduced) {
+        t += 0.005;
+
+        meshSolid.rotation.x += 0.0025;
+        meshSolid.rotation.y += 0.004;
+        meshWire.rotation.x   = meshSolid.rotation.x;
+        meshWire.rotation.y   = meshSolid.rotation.y;
+        meshHalo.rotation.x  -= 0.001;
+        meshHalo.rotation.y  -= 0.0013;
+
+        if (!isMobile()) {
+          smooth.x += (mouse.y * 0.35 - smooth.x) * 0.05;
+          smooth.y += (mouse.x * 0.35 - smooth.y) * 0.05;
+          meshSolid.rotation.x += smooth.x * 0.012;
+          meshSolid.rotation.y += smooth.y * 0.012;
+          meshWire.rotation.x   = meshSolid.rotation.x;
+          meshWire.rotation.y   = meshSolid.rotation.y;
+        }
+
+        lA.intensity = 3.5 + Math.sin(t * 1.4) * 1;
+        lB.intensity = 2.2 + Math.cos(t * 1.1) * 0.7;
+      }
+
+      renderer.render(scene, camera);
+    };
+    tick();
+  </script>
+
+  <!-- UI JS -->
+  <script>
+    (() => {
+      // ── Nav scroll ──
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
+      }, { passive: true });
+
+      // ── Hamburger ──
+      const hamburger = document.getElementById('hamburger');
+      const navLinks  = document.getElementById('navLinks');
+
+      hamburger.addEventListener('click', () => {
+        const open = navLinks.classList.toggle('open');
+        hamburger.classList.toggle('open', open);
+        hamburger.setAttribute('aria-expanded', open);
+      });
+
+      navLinks.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          navLinks.classList.remove('open');
+          hamburger.classList.remove('open');
+          hamburger.setAttribute('aria-expanded', false);
+        });
+      });
+
+      // ── Fade-up on scroll ──
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(({ target, isIntersecting }) => {
+          if (!isIntersecting) return;
+          target.classList.add('visible');
+          io.unobserve(target);
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
+
+      document.querySelectorAll('.fade-up').forEach((el, i) => {
+        el.style.transitionDelay = `${(i % 4) * 90}ms`;
+        io.observe(el);
+      });
+
+      // ── Form ──
+      document.getElementById('contactForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const btn = e.currentTarget.querySelector('button[type="submit"]');
+        btn.textContent = '¡Mensaje enviado! ✓';
+        btn.style.background = 'linear-gradient(135deg, #1a7a4a, #0d5c38)';
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = 'Enviar mensaje →';
+          btn.style.background = '';
+          btn.disabled = false;
+          e.currentTarget.reset();
+        }, 3200);
+      });
+    })();
+  </script>
+
+</body>
+</html>
